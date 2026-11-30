@@ -208,6 +208,7 @@ async function render(req) {
     shown,
     facilityLayers[needed[shown]?.key]?.bins ?? [],
     mode,
+    req.passMissing,
   );
   const labels = new Int16Array(g.mask.length).fill(-1);
   for (let i = 0; i < labels.length; i++) {

@@ -180,6 +180,20 @@ export async function checkPdfExport(page, base, directory) {
   assert.match(national, /Average January Low/i);
   assert.match(national, /New York|Los Angeles|Chicago/i);
 
+  // Every published snowfall mean is below 300 inches. Only counties with
+  // missing snowfall can produce the match fill in this downloaded map.
+  await page.goto(base + "?snowfall=300..300&layer=snowfall");
+  const uncertain = page.locator('#areas path[fill="url(#uncertain)"]');
+  await uncertain.first().waitFor();
+  const snowPdf = await download("missing-snowfall", {
+    extent: "national",
+    layer: "solid",
+    painted: ["#7ca38a", "#d8ded4"],
+  });
+  assert.match(snowPdf, /Missing values pass their filter/);
+  assert.doesNotMatch(mapKey(snowPdf), /Uncertain match|No layer data/i);
+  assert.ok((await uncertain.count()) > 0);
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(
     base +

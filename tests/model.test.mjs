@@ -24,6 +24,16 @@ const legacy = (key, limit, op = "min", cutoff = 90, on = true) => ({
   cutoff,
   on,
 });
+test("exports pass a missing county measurement while respecting other rules", () => {
+  const county = { values: { janLow: 0 } };
+  const snow = f("snowfall", 300, 300);
+  const low = f("janLow", 1, 10);
+  assert.equal(outcome(county, [snow], "all"), null);
+  assert.equal(outcome(county, [snow], "all", true), true);
+  assert.equal(outcome(county, [snow, low], "all", true), false);
+  assert.equal(outcome(county, [snow, low], "any", true), true);
+});
+
 test("density covers every county and retains sparse fractional limits", () => {
   const data = JSON.parse(
     readFileSync(new URL("../data/population.json", import.meta.url)),

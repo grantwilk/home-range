@@ -439,12 +439,12 @@ export function matchRange(place, filter) {
     return filter.min === 0;
   return null;
 }
-export function outcome(place, filters, mode) {
+export function outcome(place, filters, mode, passMissing = false) {
   const active = filters.filter((f) => f.on);
   if (!active.length) return true;
   let unknown = false;
   for (const f of active) {
-    const pass = matchRange(place, f);
+    const pass = matchRange(place, f) ?? (passMissing ? true : null);
     if (pass === null) {
       unknown = true;
       continue;

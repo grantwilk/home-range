@@ -45,11 +45,7 @@ function mapDetails(state, access, solid) {
       kind: "match",
       label: active.length ? "Matches filters" : "County land",
     });
-    if (active.length)
-      keys.push(
-        { kind: "outside", label: "Outside filters" },
-        { kind: "swatch uncertain", label: "Uncertain match" },
-      );
+    if (active.length) keys.push({ kind: "outside", label: "Outside filters" });
   }
   for (const el of byId("reference-key").querySelectorAll("[data-key]")) {
     const symbol = el.querySelector("svg");
@@ -135,17 +131,14 @@ function drawKeySymbol(doc, key, x, y) {
       .stroke("#284f65");
     return;
   }
-  const missing = key.kind.includes(" na"),
-    uncertain = key.kind.includes(" uncertain");
+  const missing = key.kind.includes(" na");
   const color = missing
     ? "#ebece5"
-    : uncertain
-      ? "#deddd1"
-      : key.kind.includes("inapplicable")
-        ? "#b5cdd9"
-        : key.kind === "match"
-          ? "#7ca38a"
-          : "#d8ded4";
+    : key.kind.includes("inapplicable")
+      ? "#b5cdd9"
+      : key.kind === "match"
+        ? "#7ca38a"
+        : "#d8ded4";
   doc
     .save()
     .rect(x, y + 2, 13, 9)
@@ -155,10 +148,6 @@ function drawKeySymbol(doc, key, x, y) {
     for (let offset = -8; offset < 15; offset += 4)
       doc.moveTo(x + offset, y + 11).lineTo(x + offset + 9, y + 2);
     doc.lineWidth(0.7).stroke("#a9b0a4");
-  } else if (uncertain) {
-    for (let i = 2; i < 13; i += 4)
-      for (let j = 4; j < 12; j += 4)
-        doc.circle(x + i, y + j, 0.7).fill("#827d6e");
   }
   doc.restore();
 }
@@ -307,7 +296,11 @@ async function makePdf(bounds, details, towns, font) {
   const keyItems = keyLayout(doc, details.keys, width - margin - keyX);
   const keyHeight = (keyItems.at(-1)?.y ?? 0) + 16;
   const filterText = details.filters.length
-    ? details.mode + "  ·  " + details.filters.join("  ·  ")
+    ? [
+        details.mode,
+        "Missing values pass their filter",
+        ...details.filters,
+      ].join("  ·  ")
     : "No active filters";
   const measuredHeight = (s, size) =>
     doc

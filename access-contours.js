@@ -1,10 +1,18 @@
 // A semantic class combines the local matching decision with the displayed band.
 // Band -1 is unknown, and null leaves the underlying county color visible.
-export function classifyAccess(needed, fields, hasPoints, shown, bins, mode) {
+export function classifyAccess(
+  needed,
+  fields,
+  hasPoints,
+  shown,
+  bins,
+  mode,
+  passMissing = false,
+) {
   const active = needed.map((f, j) => (f.on ? j : -1)).filter((j) => j >= 0);
   function test(j, v) {
     if (!hasPoints[j]) return 0;
-    if (Number.isNaN(v)) return -1;
+    if (Number.isNaN(v)) return passMissing ? 1 : -1;
     return +(v >= needed[j].min && v <= needed[j].max);
   }
   function vote(i) {

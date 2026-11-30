@@ -113,7 +113,7 @@ test("local votes preserve three-valued all/any decisions, inclusive endpoints, 
     [NaN, NaN, 0, 10, Infinity],
     [11, 5, 0, Infinity, NaN],
   ];
-  const probe = (mode, present, shown) => {
+  const probe = (mode, present, shown, passMissing) => {
     const c = classifyAccess(
       filters,
       fields,
@@ -121,6 +121,7 @@ test("local votes preserve three-valued all/any decisions, inclusive endpoints, 
       shown,
       [2, 5, 15, 30, 60],
       mode,
+      passMissing,
     );
     return fields[0].map((_, i) => c.decode(c.label(i)));
   };
@@ -140,6 +141,18 @@ test("local votes preserve three-valued all/any decisions, inclusive endpoints, 
     probe("any", [false, true], -1).map((p) => p.vote),
     [0, 1, 1, 0, -1],
   );
+  assert.deepEqual(
+    probe("all", [true, true], 0, true).map((p) => p.vote),
+    [0, 1, 1, 0, 0],
+  );
+  assert.deepEqual(
+    probe("any", [true, true], -1, true).map((p) => p.vote),
+    [1, 1, 1, 1, 1],
+  );
+  assert.deepEqual(probe("all", [true, true], 0, true)[1], {
+    vote: 1,
+    band: -1,
+  });
   filters.forEach((f) => (f.on = false));
   assert.deepEqual(
     probe("all", [true, true], -1),

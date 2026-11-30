@@ -202,7 +202,7 @@ export class FacilityMap {
     for (const done of this.inspections.values()) done({ error: message });
     this.inspections.clear();
   }
-  update(filters, layer, mode, countyFlags) {
+  update(filters, layer, mode, countyFlags, passMissing) {
     this.active = !!filters.find((f) => f.on || filterId(f) === layer);
     if (!this.active) {
       clearTimeout(this.timer);
@@ -222,7 +222,7 @@ export class FacilityMap {
       this.shown = null;
       this.viewKey = viewKey;
     }
-    this.request = { filters, layer, mode, countyFlags };
+    this.request = { filters, layer, mode, countyFlags, passMissing };
     this.redraw();
   }
   redraw() {

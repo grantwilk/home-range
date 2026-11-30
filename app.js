@@ -74,6 +74,7 @@ let zoom = 1,
   ignoreClick = false;
 
 const printJob = window.frameElement?.homeRangePdfJob;
+const passMissing = Boolean(printJob);
 let lastViewUrl;
 let writeTimer;
 let restoringView = false;
@@ -874,7 +875,7 @@ function paintLegend() {
       : "") +
     (active ? '<span><b class="swatch"></b>Outside filters</span>' : "") +
     '<span><b class="swatch na"></b>No layer data</span>' +
-    (active
+    (active && !passMissing
       ? '<span><b class="swatch uncertain"></b>Uncertain match</span>'
       : "");
 }
@@ -939,7 +940,7 @@ function refresh(continuous = false) {
   const mapCutoff = cutoffFor(state, state.layer);
   for (const [i, p] of places.entries()) {
     const v = value(p, state.layer, mapCutoff),
-      countyPass = outcome(p, county, state.mode),
+      countyPass = outcome(p, county, state.mode, passMissing),
       pass = hasAccess || countyPass;
     votes[i] = county.length
       ? countyPass === null
@@ -962,7 +963,7 @@ function refresh(continuous = false) {
                   : color(m, v);
     fill(p.el, c);
   }
-  access?.update(local, viewedId(state), state.mode, votes);
+  access?.update(local, viewedId(state), state.mode, votes, passMissing);
   referenceMap?.update(
     printJob ? local.filter((f) => printJob.symbols.includes(f.key)) : local,
   );
