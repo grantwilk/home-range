@@ -208,15 +208,12 @@ export async function checkPdfExport(page, base, directory) {
   assert.ok(extent && Number(extent.split(",")[0]) > 1);
   const pin = (key) => page.locator(`#reference-pins [data-key="${key}"]`);
   const keyEntry = (key) => page.locator(`#reference-key [data-key="${key}"]`);
-  await pin("hospitals").first().waitFor();
-  await pin("airports").first().waitFor();
+  assert.equal(await pin("hospitals").count(), 0);
+  assert.equal(await pin("airports").count(), 0);
   await towns
     .filter({ hasText: /Madison/i })
     .first()
     .waitFor();
-  for (const type of ["airports", "hospitals"]) {
-    assert.ok(await keyEntry(type).isVisible(), type);
-  }
   const symbol = (key) =>
     keyEntry(key).evaluate((el) =>
       Array.from(el.querySelectorAll("path,polygon,circle,rect,line,use")).map(
@@ -230,14 +227,6 @@ export async function checkPdfExport(page, base, directory) {
         ],
       ),
     );
-  const airportSymbol = await symbol("airports");
-  const hospitalSymbol = await symbol("hospitals");
-  assert.ok(airportSymbol.length && hospitalSymbol.length);
-  assert.notDeepEqual(
-    airportSymbol,
-    hospitalSymbol,
-    "Symbols must distinguish active point layers",
-  );
   const local = await download("madison-services");
   assert.match(local, /Average January Low/i);
   assert.match(mapKey(local), /airport/i);
@@ -269,7 +258,9 @@ export async function checkPdfExport(page, base, directory) {
       .getAttribute("aria-checked"),
     "false",
   );
-  assert.equal(await keyEntry("hospitals").isVisible(), true);
+  await page.locator('[data-eye="hospitals"]').click();
+  await pin("hospitals").first().waitFor();
+  assert.ok(await keyEntry("hospitals").isVisible());
   await page.locator("[data-key=airports] .switch").click();
   await pin("airports").waitFor({ state: "detached" });
   assert.equal(await keyEntry("airports").count(), 0);
@@ -303,11 +294,14 @@ export async function checkPdfExport(page, base, directory) {
     "cities",
     "custom",
   ];
+  const symbols = [];
   for (const type of categories) {
+    await page.locator('[data-eye="' + type + '"]').click();
+    symbols.push(await symbol(type));
     await pin(type).first().waitFor();
     assert.ok(await keyEntry(type).isVisible(), type);
   }
-  const symbols = await Promise.all(categories.map(symbol));
+
   assert.equal(
     new Set(symbols.map((item) => JSON.stringify(item))).size,
     categories.length,
@@ -333,7 +327,7 @@ export async function checkPdfExport(page, base, directory) {
       `PDF should list the applied filter ${name}`,
     );
   for (const type of categories) {
-    const label = (await keyEntry(type).innerText()).trim();
+    const label = referenceSymbols[type].label;
     assert.ok(label);
     assert.ok(
       mapKey(complete).toLowerCase().includes(label.toLowerCase()),

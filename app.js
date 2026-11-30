@@ -965,7 +965,9 @@ function refresh(continuous = false) {
   }
   access?.update(local, viewedId(state), state.mode, votes, passMissing);
   referenceMap?.update(
-    printJob ? local.filter((f) => printJob.symbols.includes(f.key)) : local,
+    printJob
+      ? local.filter((f) => f.on && printJob.symbols.includes(f.key))
+      : local.filter((f) => filterId(f) === viewedId(state)),
   );
 
   paintLegend();
@@ -1429,7 +1431,7 @@ function bind() {
   svg.addEventListener(
     "wheel",
     (e) => {
-      if (!e.ctrlKey && !e.metaKey) return;
+      if (!e.deltaY) return;
       e.preventDefault();
       const p = coords(e);
       clearTimeout(wheelTimer);
@@ -1438,7 +1440,16 @@ function bind() {
         updateReferenceMotion();
       }, 180);
       updateReferenceMotion();
-      changeZoom(Math.exp(-e.deltaY * 0.009), p.x, p.y, true);
+      const pixels =
+        e.deltaY *
+        (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? svg.clientHeight : 1);
+      const speed = e.ctrlKey || e.metaKey ? 0.009 : 0.002;
+      changeZoom(
+        Math.exp(Math.max(-1, Math.min(1, -pixels * speed))),
+        p.x,
+        p.y,
+        true,
+      );
     },
     { passive: false },
   );

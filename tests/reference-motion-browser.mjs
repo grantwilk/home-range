@@ -7,12 +7,18 @@ export async function checkReferenceMotion(page, base) {
     base +
       "?airports=0..80&hospitals=0..60&grocery=0..30&layer=grocery&extent=3,-900,-550",
   );
-  for (const key of ["airports", "hospitals", "grocery"]) {
+  await page
+    .locator('#reference-pins [data-key="grocery"] path')
+    .first()
+    .waitFor();
+  assert.equal(
     await page
-      .locator(`#reference-pins [data-key="${key}"] path`)
-      .first()
-      .waitFor();
-  }
+      .locator(
+        '#reference-pins [data-key="airports"], #reference-pins [data-key="hospitals"]',
+      )
+      .count(),
+    0,
+  );
   await page.locator("#access-status").waitFor({ state: "hidden" });
   await page.evaluate(() => document.fonts.ready);
   const svg = page.locator("#map");
@@ -68,7 +74,7 @@ export async function checkReferenceMotion(page, base) {
       clientX: cx,
       clientY: cy,
       deltaY: -4,
-      ctrlKey: true,
+      ctrlKey: false,
     });
     await page.clock.runFor(32);
     await checkHeld(wheel);

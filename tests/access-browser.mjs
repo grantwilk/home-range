@@ -131,7 +131,7 @@ export async function checkLocalAccess(page, base) {
   );
   assert.equal(
     await page.locator('#reference-key [data-key="cities"]').count(),
-    1,
+    0,
   );
   const listsAtMadison = await readPoint("43.0731, -89.4012");
   assert.match(listsAtMadison, /Outside Your Filters/);

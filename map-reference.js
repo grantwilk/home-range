@@ -151,8 +151,8 @@ export class ReferenceMap {
     this.key = document.getElementById("reference-key");
   }
   update(filters) {
-    const enabled = filters.filter(
-      (f) => f.on && Object.hasOwn(referenceSymbols, f.key),
+    const enabled = filters.filter((f) =>
+      Object.hasOwn(referenceSymbols, f.key),
     );
     const token = JSON.stringify(
       enabled.map((f) => [f.key, f.citySize, f.points]),
